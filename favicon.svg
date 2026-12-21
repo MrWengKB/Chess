@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="boardClip">
+      <rect x="16" y="16" width="480" height="480" rx="92" ry="92" />
+    </clipPath>
+    <linearGradient id="knightFill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="55%" stop-color="#F8F5EE" />
+      <stop offset="100%" stop-color="#DFD6C7" />
+    </linearGradient>
+    <filter id="knightShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#000000" flood-opacity="0.45" />
+    </filter>
+  </defs>
+
+  <!-- 4x4 Black & White Chessboard Background -->
+  <g clip-path="url(#boardClip)">
+    <!-- Base white -->
+    <rect x="16" y="16" width="480" height="480" fill="#F4F4F5" />
+    <!-- Row 0 (y=16, h=120) -->
+    <rect x="136" y="16" width="120" height="120" fill="#18181B" />
+    <rect x="376" y="16" width="120" height="120" fill="#18181B" />
+    <!-- Row 1 (y=136, h=120) -->
+    <rect x="16" y="136" width="120" height="120" fill="#18181B" />
+    <rect x="256" y="136" width="120" height="120" fill="#18181B" />
+    <!-- Row 2 (y=256, h=120) -->
+    <rect x="136" y="256" width="120" height="120" fill="#18181B" />
+    <rect x="376" y="256" width="120" height="120" fill="#18181B" />
+    <!-- Row 3 (y=376, h=120) -->
+    <rect x="16" y="376" width="120" height="120" fill="#18181B" />
+    <rect x="256" y="376" width="120" height="120" fill="#18181B" />
+  </g>
+
+  <!-- Crisp outer frame -->
+  <rect x="16" y="16" width="480" height="480" rx="92" ry="92" fill="none" stroke="#18181B" stroke-width="18" />
+
+  <!-- Slanted Staunton Knight -->
+  <g transform="translate(256 264) rotate(-14) translate(-256 -256)" filter="url(#knightShadow)">
+    <!-- Outer high-contrast halo for crisp visibility on both black and white squares -->
+    <path
+      d="M 152 418
+         L 368 418
+         L 368 380
+         C 368 366, 354 358, 340 356
+         L 336 334
+         C 346 276, 344 214, 314 166
+         C 296 138, 272 120, 244 112
+         L 250 78
+         C 234 86, 218 100, 206 116
+         C 188 122, 168 138, 152 162
+         L 116 218
+         C 108 230, 112 246, 124 254
+         L 144 266
+         C 156 272, 170 268, 180 258
+         L 210 232
+         C 214 252, 198 282, 176 312
+         C 164 328, 162 342, 164 356
+         C 154 360, 152 368, 152 380
+         Z"
+      fill="url(#knightFill)"
+      stroke="#111114"
+      stroke-width="20"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    />
+    <!-- Mane contour & base accent -->
+    <path
+      d="M 244 114 C 282 134, 308 184, 314 252 C 316 286, 312 318, 304 344"
+      fill="none"
+      stroke="#111114"
+      stroke-width="14"
+      stroke-linecap="round"
+    />
+    <line x1="164" y1="364" x2="348" y2="364" stroke="#111114" stroke-width="14" stroke-linecap="round" />
+    <!-- Eye -->
+    <circle cx="192" cy="176" r="13" fill="#111114" />
+    <!-- Nostril -->
+    <circle cx="138" cy="232" r="7" fill="#111114" />
+  </g>
+</svg>

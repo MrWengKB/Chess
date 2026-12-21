@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" data-board-theme="wood">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chess · Pure International Chess &amp; AI Coach</title>
+  <meta name="description" content="Distraction-free, ad-free international chess with an adjustable AI Coach: live evaluation bar, gentle blunder warnings, SVG hint arrows, handicap presets, and opening recognition." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./favicon.png" />
+  <link rel="shortcut icon" href="./favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <img class="brand-icon" src="./favicon.svg" alt="Chess Knight Icon" width="38" height="38" />
+        <div class="brand-text">
+          <h1>Chess</h1>
+          <span class="brand-sub">Pure International Chess &amp; AI Coach</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-tabs" role="tablist" aria-label="Game Mode">
+          <button type="button" class="mode-tab active" data-mode="coach" role="tab" aria-selected="true">Coach Mode</button>
+          <button type="button" class="mode-tab" data-mode="standard" role="tab" aria-selected="false">Standard</button>
+          <button type="button" class="mode-tab" data-mode="local" role="tab" aria-selected="false">Pass &amp; Play</button>
+        </div>
+        <button id="btnSound" type="button" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button id="btnMobileDrawer" type="button" class="icon-btn mobile-only" title="Moves & Settings" aria-label="Moves & Settings">☰</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Board Stage (Eval Bar + Board + Player Strips) -->
+      <section class="board-stage">
+        <!-- Mobile Horizontal Eval Strip -->
+        <div id="evalStripMobile" class="eval-strip-mobile">
+          <div class="eval-track-h">
+            <div id="evalFillMobile" class="eval-fill-h" style="width: 50%"></div>
+          </div>
+          <span id="evalLabelMobile" class="eval-label-h">Eval 0.0</span>
+        </div>
+
+        <div class="board-row">
+          <!-- Desktop Vertical Eval Bar -->
+          <div id="evalColumn" class="eval-column" aria-label="Position Evaluation">
+            <div class="eval-track-v">
+              <div id="evalFillDesktop" class="eval-fill-v" style="height: 50%"></div>
+            </div>
+            <span id="evalLabelDesktop" class="eval-label-v">0.0</span>
+          </div>
+
+          <!-- Center Board Column -->
+          <div class="board-column">
+            <!-- Top Player Bar -->
+            <div class="player-bar">
+              <div class="player-id">
+                <span id="topTurnDot" class="turn-dot"></span>
+                <span id="topPlayerName" class="player-name">AI · Casual</span>
+                <span id="topPlayerAdv" class="mat-adv"></span>
+              </div>
+              <div id="topPlayerCaptures" class="captures"></div>
+            </div>
+
+            <!-- Interactive Chessboard + SVG Arrow Overlay -->
+            <div id="boardWrap" class="board-wrap">
+              <div id="chessBoard" class="chess-board" aria-label="Chessboard"></div>
+              <svg id="arrowOverlay" class="arrow-overlay" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"></svg>
+            </div>
+
+            <!-- Bottom Player Bar -->
+            <div class="player-bar">
+              <div class="player-id">
+                <span id="bottomTurnDot" class="turn-dot active"></span>
+                <span id="bottomPlayerName" class="player-name">You</span>
+                <span id="bottomPlayerAdv" class="mat-adv"></span>
+              </div>
+              <div id="bottomPlayerCaptures" class="captures"></div>
+            </div>
+
+            <!-- Review / Coach Banners -->
+            <div id="reviewBanner" class="banner banner-review hidden">
+              <span>Viewing historical move</span>
+              <button id="btnReturnLive" type="button" class="btn-chip">Return to Live</button>
+            </div>
+
+            <div id="coachBanner" class="banner banner-coach hidden">
+              <span class="coach-dot">●</span>
+              <span id="coachBannerText"></span>
+            </div>
+
+            <!-- Quick Action Bar -->
+            <div class="quick-bar">
+              <button id="btnHint" type="button" class="action-btn primary">💡 Hint</button>
+              <button id="btnUndo" type="button" class="action-btn">↩ Undo</button>
+              <button id="btnFlip" type="button" class="action-btn">⇅ Flip</button>
+              <button id="btnNewGame" type="button" class="action-btn">＋ New Game</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Control & Move Panel (Drawer on Mobile) -->
+      <div id="drawerBackdrop" class="drawer-backdrop"></div>
+      <aside id="sidePanel" class="side-panel">
+        <div class="drawer-head mobile-only">
+          <strong>Game &amp; Coach</strong>
+          <button id="btnCloseDrawer" type="button" class="icon-btn" aria-label="Close panel">✕</button>
+        </div>
+
+        <!-- Status Card -->
+        <div class="panel-card status-card">
+          <div class="status-top">
+            <div>
+              <div id="statusTitle" class="status-title">White to Move</div>
+              <div id="statusSub" class="status-sub">Move 1 · Your turn</div>
+            </div>
+            <span id="engineBadge" class="engine-badge">Loading…</span>
+          </div>
+          <div id="openingPill" class="opening-pill hidden">
+            <span class="opening-label">Opening</span>
+            <span id="openingName" class="opening-name"></span>
+          </div>
+        </div>
+
+        <!-- Move History (SAN) -->
+        <div class="panel-card moves-card">
+          <div class="card-head">
+            <h2>Moves (SAN)</h2>
+            <div class="nav-btns">
+              <button id="btnNavStart" type="button" class="mini-btn" title="Start">|&lt;</button>
+              <button id="btnNavPrev" type="button" class="mini-btn" title="Previous">&lt;</button>
+              <button id="btnNavNext" type="button" class="mini-btn" title="Next">&gt;</button>
+              <button id="btnNavEnd" type="button" class="mini-btn" title="Live">&gt;|</button>
+            </div>
+          </div>
+          <div id="moveList" class="move-list"></div>
+        </div>
+
+        <!-- Game & AI Setup -->
+        <div class="panel-card settings-card">
+          <div class="card-head">
+            <h2>Setup &amp; Coach</h2>
+          </div>
+
+          <div id="aiSettingsBox" class="settings-group">
+            <label class="field">
+              <span>Play As</span>
+              <select id="selectSide">
+                <option value="w">White</option>
+                <option value="b">Black</option>
+                <option value="random">Random</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>AI Difficulty</span>
+              <select id="selectDifficulty">
+                <option value="beginner">Beginner Coach (~950)</option>
+                <option value="casual">Casual (~1400)</option>
+                <option value="intermediate">Intermediate (~1750)</option>
+                <option value="advanced">Advanced (~2200)</option>
+                <option value="master">Master / Max</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="coachSettingsBox" class="settings-group">
+            <label class="field">
+              <span>Odds / Handicap</span>
+              <select id="selectHandicap">
+                <option value="standard">Standard (Even)</option>
+                <option value="pawn">Pawn Odds (f-pawn)</option>
+                <option value="knight">Knight Odds (b-knight)</option>
+                <option value="rook">Rook Odds (a-rook)</option>
+              </select>
+            </label>
+
+            <label class="toggle-row">
+              <span>Live Evaluation Bar</span>
+              <input id="chkEvalBar" type="checkbox" checked />
+            </label>
+
+            <label class="toggle-row">
+              <span>Gentle Blunder Warning</span>
+              <input id="chkBlunder" type="checkbox" checked />
+            </label>
+
+            <label class="field">
+              <span>Blunder Threshold</span>
+              <select id="selectThreshold">
+                <option value="150">Strict (1.5 pawns)</option>
+                <option value="200">Balanced (2.0 pawns)</option>
+                <option value="300">Relaxed (3.0 pawns)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="theme-row">
+            <span>Board Theme</span>
+            <div class="theme-btns">
+              <button type="button" class="theme-btn active" data-theme="wood">Wood</button>
+              <button type="button" class="theme-btn" data-theme="green">Green</button>
+              <button type="button" class="theme-btn" data-theme="slate">Slate</button>
+            </div>
+          </div>
+
+          <div class="util-grid">
+            <button id="btnCopyFEN" type="button" class="util-btn">Copy FEN</button>
+            <button id="btnCopyPGN" type="button" class="util-btn">Copy PGN</button>
+            <button id="btnLoadFEN" type="button" class="util-btn">Load FEN</button>
+            <button id="btnOfferDraw" type="button" class="util-btn">Draw</button>
+            <button id="btnResign" type="button" class="util-btn danger">Resign</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Pawn Promotion Modal -->
+  <div id="promoModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Promote Pawn">
+    <div class="modal-card promo-card">
+      <h3>Choose Promotion</h3>
+      <div id="promoChoices" class="promo-choices"></div>
+    </div>
+  </div>
+
+  <!-- Gentle Blunder Warning Modal -->
+  <div id="blunderModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Coach Blunder Warning">
+    <div class="modal-card">
+      <div class="modal-badge">Coach Mode · Second Chance</div>
+      <h3>Hold on — reconsider this move?</h3>
+      <p id="blunderDesc" class="modal-desc">
+        This move drops significant advantage (or hangs a piece). Would you like to take it back and reconsider?
+      </p>
+      <div class="modal-actions">
+        <button id="btnBlunderTakeback" type="button" class="action-btn primary">Take Back &amp; Retry</button>
+        <button id="btnBlunderContinue" type="button" class="action-btn">Play Anyway</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom FEN Modal -->
+  <div id="fenModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Load Custom FEN">
+    <div class="modal-card">
+      <h3>Load FEN Position</h3>
+      <p class="modal-desc">Paste any valid FEN string to practice an endgame, tactic, or opening.</p>
+      <textarea id="fenInput" class="fen-input" rows="3" spellcheck="false"></textarea>
+      <div id="fenError" class="fen-error"></div>
+      <div class="modal-actions">
+        <button id="btnFenCancel" type="button" class="action-btn">Cancel</button>
+        <button id="btnFenApply" type="button" class="action-btn primary">Load Position</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
